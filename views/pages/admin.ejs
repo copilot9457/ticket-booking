@@ -1,0 +1,101 @@
+<%- include('../partials/header') %>
+<% const msg = flashMessages || {}; %>
+<%- include('../partials/flash', { error: msg.error, success: msg.success }) %>
+
+<section class="admin">
+  <div class="admin-header">
+    <div>
+      <h1>Admin dashboard</h1>
+      <p>Manage your movie catalog — add, edit, and delete movies.</p>
+    </div>
+  </div>
+
+  <div class="admin-content">
+    <div class="admin-form-section">
+      <form class="form admin-form" action="/admin/movies" method="post">
+        <h2>Add new movie</h2>
+        <div class="admin-form-grid">
+          <div class="form-group">
+            <label for="title">Title</label>
+            <input type="text" id="title" name="title" required />
+          </div>
+          <div class="form-group">
+            <label for="description">Description</label>
+            <textarea id="description" name="description" rows="2" required></textarea>
+          </div>
+          <div class="form-group">
+            <label for="genre">Genre</label>
+            <input type="text" id="genre" name="genre" placeholder="Action" />
+          </div>
+          <div class="form-group">
+            <label for="duration">Duration</label>
+            <input type="text" id="duration" name="duration" placeholder="2h 10m" />
+          </div>
+          <div class="form-group">
+            <label for="language">Language</label>
+            <input type="text" id="language" name="language" placeholder="English" />
+          </div>
+          <div class="form-group">
+            <label for="releaseDate">Release date</label>
+            <input type="date" id="releaseDate" name="releaseDate" />
+          </div>
+          <div class="form-group">
+            <label for="posterUrl">Poster URL</label>
+            <input type="url" id="posterUrl" name="posterUrl" placeholder="https://..." required />
+          </div>
+          <div class="form-group">
+            <label for="price">Price (₹)</label>
+            <input type="number" id="price" name="price" min="0" step="10" required />
+          </div>
+        </div>
+        <button class="primary-btn admin-submit-btn" type="submit">Add movie</button>
+      </form>
+    </div>
+
+    <div class="admin-movies-section">
+      <div class="admin-movies-header">
+        <h2>Movies (<%= movies ? movies.length : 0 %>)</h2>
+      </div>
+
+      <% if (!movies || movies.length === 0) { %>
+      <div class="empty-state">
+        <p>No movies in catalog yet.</p>
+        <p class="empty-state-sub">Add your first movie using the form above.</p>
+      </div>
+      <% } else { %>
+      <div class="admin-movies-grid">
+        <% movies.forEach((movie) => { %>
+        <article class="admin-movie-card">
+          <div class="admin-movie-card__poster">
+            <img src="<%= movie.posterUrl %>" alt="<%= movie.title %> poster" loading="lazy" />
+          </div>
+          <div class="admin-movie-card__body">
+            <div class="admin-movie-card__header">
+              <h3><%= movie.title %></h3>
+              <span class="admin-movie-card__meta"><%= movie.genre || 'N/A' %> · ₹<%= movie.price %></span>
+            </div>
+            <p class="admin-movie-card__desc">
+              <%= (movie.description || '').substring(0, 60) %><% if (movie.description && movie.description.length > 60) { %>...<% } %>
+            </p>
+            <div class="admin-movie-card__footer">
+              <span class="admin-movie-card__date">
+                Added <%= new Date(movie.createdAt).toLocaleDateString() %>
+              </span>
+              <div class="admin-movie-card__actions">
+                <a class="ghost-btn" href="/admin/movies/<%= movie._id %>/edit">Edit</a>
+                <form action="/admin/movies/<%= movie._id %>/delete" method="post" class="inline-form" onsubmit="return confirm('Are you sure you want to delete this movie?');">
+                  <button type="submit" class="danger-btn">Delete</button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </article>
+        <% }) %>
+      </div>
+      <% } %>
+    </div>
+  </div>
+</section>
+
+<%- include('../partials/footer') %>
+

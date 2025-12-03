@@ -1,0 +1,80 @@
+<%- include('../partials/header') %>
+<% const msg = flashMessages || {}; %>
+<%- include('../partials/flash', { error: msg.error, success: msg.success }) %>
+
+<section class="admin">
+  <div class="admin-header">
+    <div>
+      <h1>Edit movie</h1>
+      <p>Update movie details and information.</p>
+    </div>
+    <a class="ghost-btn" href="/admin">← Back to dashboard</a>
+  </div>
+
+  <div class="admin-edit-container">
+    <form class="form admin-form" action="/admin/movies/<%= movie._id %>" method="post">
+      <div class="form-group">
+        <label for="title">Title</label>
+        <input type="text" id="title" name="title" value="<%= movie.title %>" required />
+      </div>
+      <div class="form-group">
+        <label for="description">Description</label>
+        <textarea id="description" name="description" rows="4" required><%= movie.description || '' %></textarea>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="genre">Genre</label>
+          <input type="text" id="genre" name="genre" value="<%= movie.genre || '' %>" placeholder="Action" />
+        </div>
+        <div class="form-group">
+          <label for="duration">Duration</label>
+          <input type="text" id="duration" name="duration" value="<%= movie.duration || '' %>" placeholder="2h 10m" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="language">Language</label>
+          <input type="text" id="language" name="language" value="<%= movie.language || '' %>" placeholder="English" />
+        </div>
+        <div class="form-group">
+          <label for="releaseDate">Release date</label>
+          <input
+            type="date"
+            id="releaseDate"
+            name="releaseDate"
+            value="<%= movie.releaseDate ? new Date(movie.releaseDate).toISOString().substring(0, 10) : '' %>"
+          />
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="posterUrl">Poster URL</label>
+        <input type="url" id="posterUrl" name="posterUrl" value="<%= movie.posterUrl %>" placeholder="https://..." required />
+      </div>
+      <div class="form-group">
+        <label for="price">Ticket price (₹)</label>
+        <input type="number" id="price" name="price" value="<%= movie.price %>" min="0" step="10" required />
+      </div>
+      <div class="form-actions">
+        <button class="primary-btn" type="submit">Update movie</button>
+        <a class="ghost-btn" href="/admin">Cancel</a>
+      </div>
+    </form>
+
+    <div class="admin-preview">
+      <h3>Preview</h3>
+      <div class="preview-card">
+        <div class="preview-poster">
+          <img src="<%= movie.posterUrl %>" alt="<%= movie.title %> poster" />
+        </div>
+        <div class="preview-info">
+          <h4><%= movie.title %></h4>
+          <p class="preview-meta"><%= movie.genre || 'N/A' %> · <%= movie.duration || '—' %></p>
+          <p class="preview-price">₹<%= movie.price %></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<%- include('../partials/footer') %>
+

@@ -1,0 +1,40 @@
+<%- include('../partials/header') %>
+<% const msg = flashMessages || {}; %>
+<%- include('../partials/flash', { error: msg.error, success: msg.success }) %>
+
+<section class="profile">
+  <div class="profile-card">
+    <h1>Hi <%= user.name %>!</h1>
+    <p><strong>Email:</strong> <%= user.email %></p>
+    <p><strong>Member since:</strong> <%= new Date(user.createdAt).toDateString() %></p>
+    <% if (currentUser && currentUser.isAdmin) { %>
+    <p><strong>Role:</strong> Admin</p>
+    <% } %>
+  </div>
+
+  <div class="bookings-list">
+    <h2>Your tickets</h2>
+    <% if (!bookings || bookings.length === 0) { %>
+    <p class="empty-state">You haven’t booked any tickets yet.</p>
+    <% } else { %>
+    <ul>
+      <% bookings.forEach((booking) => { %>
+      <li class="ticket-card">
+        <div>
+          <h3><%= booking.movie ? booking.movie.title : 'Movie removed' %></h3>
+          <p class="meta">
+            Seats: <%= booking.seats.join(', ') %> · Booked on
+            <%= new Date(booking.bookedAt).toLocaleString() %>
+          </p>
+          <p>Ticket code: <strong><%= booking.ticketCode %></strong></p>
+        </div>
+        <a class="secondary-btn" href="/tickets/<%= booking._id %>">View ticket</a>
+      </li>
+      <% }) %>
+    </ul>
+    <% } %>
+  </div>
+</section>
+
+<%- include('../partials/footer') %>
+

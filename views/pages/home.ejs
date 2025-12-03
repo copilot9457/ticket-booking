@@ -1,0 +1,129 @@
+<%- include('../partials/header') %>
+<% const msg = flashMessages || {}; %>
+<%- include('../partials/flash', { error: msg.error, success: msg.success }) %>
+
+<% const featuredMovie = movies[0]; %>
+
+<section class="hero">
+  <div class="hero-copy">
+    <span class="eyebrow">Movies, curated for you</span>
+    <h1>Experience cinema with a booking flow that just works.</h1>
+    <p>
+      Discover new releases, hold your favourite seats instantly, and walk into the theatre with a
+      digital ticket that feels crafted.
+    </p>
+    <div class="hero-actions">
+      <a class="primary-btn" href="#movies-feed">Browse movies</a>
+      <% if (!currentUser) { %>
+      <a class="ghost-btn" href="/signup">Create account</a>
+      <% } %>
+    </div>
+    <dl class="hero-stats">
+      <div class="hero-stat">
+        <dt><%= movies.length %></dt>
+        <dd>Movies live today</dd>
+      </div>
+      <div class="hero-stat">
+        <dt>10+</dt>
+        <dd>Seat layouts optimised</dd>
+      </div>
+      <div class="hero-stat">
+        <dt>∞</dt>
+        <dd>Popcorn refills*</dd>
+      </div>
+    </dl>
+    <ul class="hero-list">
+      <li>Real-time seat availability</li>
+      <li>Tickets stored in your profile</li>
+      <li>Admin-friendly movie management</li>
+    </ul>
+  </div>
+  <aside class="hero-panel">
+    <div class="hero-panel__card">
+      <% if (featuredMovie) { 
+        const featuredSummary = (featuredMovie.description || '').trim();
+      %>
+      <div class="hero-panel__poster">
+        <img src="<%= featuredMovie.posterUrl %>" alt="<%= featuredMovie.title %> poster" loading="lazy" />
+        <span class="hero-panel__tag">Featured pick</span>
+      </div>
+      <div class="hero-panel__body">
+        <h3><%= featuredMovie.title %></h3>
+        <p>
+          <%= featuredSummary ? featuredSummary.substring(0, 110) : 'Ready for a blockbuster?' %>
+          <% if (featuredSummary && featuredSummary.length > 110) { %>...<% } %>
+        </p>
+        <div class="hero-panel__meta">
+          <span><%= featuredMovie.genre || 'Genre TBD' %></span>
+          <span>₹<%= featuredMovie.price %></span>
+        </div>
+        <div class="hero-panel__actions">
+          <a class="ghost-btn" href="/movies/<%= featuredMovie._id %>">View movie</a>
+          <a class="primary-btn" href="/movies/<%= featuredMovie._id %>/book">Book seats</a>
+        </div>
+      </div>
+      <% } else { %>
+      <div class="hero-panel__empty">
+        <h3>No movies yet</h3>
+        <p>Add a title from the admin dashboard to see it spotlighted here.</p>
+      </div>
+      <% } %>
+    </div>
+  </aside>
+</section>
+
+<section id="movies-feed" class="movies-feed">
+  <header class="section-heading">
+    <div>
+      <span class="eyebrow">Now showing</span>
+      <h2>Pick a film, reserve your seat, and we’ll handle the rest.</h2>
+      <p>Browse our line-up, see what’s trending, and jump straight into booking.</p>
+    </div>
+    <div class="section-actions">
+      <a class="ghost-btn" href="#movies-feed">Refresh</a>
+    </div>
+  </header>
+  <div class="movie-grid">
+    <% if (movies.length === 0) { %>
+    <p class="empty-state">No movies yet. Check back later.</p>
+    <% } else { %>
+    <% movies.forEach((movie) => { 
+      const summary = (movie.description || '').trim();
+      const releaseDate = movie.releaseDate ? new Date(movie.releaseDate) : null;
+      const isNew = releaseDate && Date.now() - releaseDate.getTime() < 1000 * 60 * 60 * 24 * 30;
+    %>
+    <article class="movie-card">
+      <div class="movie-card__poster">
+        <img src="<%= movie.posterUrl %>" alt="<%= movie.title %> poster" loading="lazy" />
+        <% if (isNew) { %><span class="movie-card__badge">New</span><% } %>
+      </div>
+      <div class="movie-card__body">
+        <div class="movie-card__header">
+          <h3><%= movie.title %></h3>
+          <span class="movie-card__meta"><%= movie.genre || 'N/A' %> · <%= movie.duration || '—' %></span>
+        </div>
+        <p class="movie-card__desc">
+          <%= summary ? summary.substring(0, 80) : 'No description available.' %>
+          <% if (summary && summary.length > 80) { %>...<% } %>
+        </p>
+      </div>
+      <footer class="movie-card__footer">
+        <div>
+          <span class="movie-card__price">₹<%= movie.price %></span>
+          <% if (releaseDate) { %>
+          <span class="movie-card__release"><%= releaseDate.toDateString() %></span>
+          <% } %>
+        </div>
+        <div class="movie-card__actions">
+          <a class="ghost-btn" href="/movies/<%= movie._id %>">Details</a>
+          <a class="primary-btn" href="/movies/<%= movie._id %>/book">Book</a>
+        </div>
+      </footer>
+    </article>
+    <% }) %>
+    <% } %>
+  </div>
+</section>
+
+<%- include('../partials/footer') %>
+

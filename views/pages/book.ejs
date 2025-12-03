@@ -1,0 +1,102 @@
+<%- include('../partials/header') %>
+<% const msg = flashMessages || {}; %>
+<%- include('../partials/flash', { error: msg.error, success: msg.success }) %>
+
+<section class="booking booking--immersive">
+  <div class="booking-header">
+    <div>
+      <span class="eyebrow">Seat your crew</span>
+      <h1>Book seats for <%= movie.title %></h1>
+      <p>Select ticket count, then tap seats in the theatre below to lock them in.</p>
+    </div>
+    <div class="price-tag">
+      <span>₹<%= movie.price %></span>
+      <small>per ticket</small>
+    </div>
+  </div>
+
+  <form
+    id="booking-form"
+    class="booking-grid"
+    action="/movies/<%= movie._id %>/book"
+    method="post"
+    data-ticket-price="<%= movie.price %>"
+  >
+    <div class="booking-main">
+      <div class="card ticket-controls">
+        <div class="form-group">
+          <label for="quantity">Tickets</label>
+          <select id="quantity" name="quantity" required>
+            <option value="">Select</option>
+            <% for (let i = 1; i <= 10; i += 1) { %>
+            <option value="<%= i %>"><%= i %></option>
+            <% } %>
+          </select>
+        </div>
+        <div class="legend legend--inline">
+          <span><span class="seat available"></span>Available</span>
+          <span><span class="seat selected"></span>Selected</span>
+          <span><span class="seat booked"></span>Booked</span>
+        </div>
+      </div>
+
+      <div class="card theatre">
+        <div class="theatre__screen">
+          <span>Screen</span>
+        </div>
+        <div class="theatre__seats selectable" data-reserved='<%= JSON.stringify(movie.reservedSeats) %>'>
+          <% seatRows.forEach((row) => { %>
+          <div class="seat-row">
+            <span class="seat-row__label"><%= row[0].charAt(0) %></span>
+            <div class="seat-row__seats">
+              <% row.forEach((seat) => { 
+                   const isBooked = movie.reservedSeats.includes(seat);
+              %>
+              <label class="seat <%= isBooked ? 'booked' : 'available' %>">
+                <input
+                  type="checkbox"
+                  name="seats"
+                  value="<%= seat %>"
+                  <%= isBooked ? 'disabled' : '' %>
+                />
+                <span><%= seat.substring(1) %></span>
+              </label>
+              <% }) %>
+            </div>
+            <span class="seat-row__label seat-row__label--end"><%= row[0].charAt(0) %></span>
+          </div>
+          <% }) %>
+        </div>
+      </div>
+    </div>
+
+    <aside class="booking-summary card">
+      <h2>Booking summary</h2>
+      <dl class="summary-list">
+        <div>
+          <dt>Movie</dt>
+          <dd><%= movie.title %></dd>
+        </div>
+        <div>
+          <dt>Ticket price</dt>
+          <dd>₹<%= movie.price %></dd>
+        </div>
+        <div>
+          <dt>Seats</dt>
+          <dd id="selected-seats">None</dd>
+        </div>
+        <div class="summary-total">
+          <dt>Total</dt>
+          <dd>₹<span id="total-price">0</span></dd>
+        </div>
+      </dl>
+      <p id="selection-warning" class="warning"></p>
+      <button class="primary-btn" type="submit">Confirm booking</button>
+    </aside>
+  </form>
+</section>
+
+<script src="/js/booking.js"></script>
+
+<%- include('../partials/footer') %>
+

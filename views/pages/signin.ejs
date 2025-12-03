@@ -1,0 +1,27 @@
+<%- include('../partials/header') %>
+<% const msg = flashMessages || {}; %>
+<%- include('../partials/flash', { error: error || msg.error, success: success || msg.success }) %>
+
+<section class="auth">
+  <div class="auth-card">
+    <h1>Welcome back</h1>
+    <p>Sign in to manage your bookings and profile.</p>
+    <form action="/signin" method="post" class="form">
+      <div class="form-group">
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" placeholder="you@example.com" required />
+      </div>
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" placeholder="••••••••" required />
+      </div>
+      <button class="primary-btn" type="submit">Sign in</button>
+    </form>
+    <p class="switch">
+      Don’t have an account? <a href="/signup">Create one</a>.
+    </p>
+  </div>
+</section>
+
+<%- include('../partials/footer') %>
+

@@ -1,0 +1,46 @@
+<%- include('../partials/header') %>
+<% const msg = flashMessages || {}; %>
+<%- include('../partials/flash', { error: msg.error, success: msg.success }) %>
+
+<section class="movie-detail">
+  <div class="poster">
+    <img src="<%= movie.posterUrl %>" alt="<%= movie.title %> poster" />
+  </div>
+  <div class="details">
+    <span class="badge"><%= movie.genre %></span>
+    <h1><%= movie.title %></h1>
+    <p class="summary"><%= movie.description %></p>
+    <ul class="meta-list">
+      <li><strong>Duration:</strong> <%= movie.duration %></li>
+      <li><strong>Language:</strong> <%= movie.language %></li>
+      <li><strong>Release:</strong> <%= new Date(movie.releaseDate).toDateString() %></li>
+      <li><strong>Ticket price:</strong> ₹<%= movie.price %></li>
+    </ul>
+    <div class="actions">
+      <a class="primary-btn" href="/movies/<%= movie._id %>/book">Book seats</a>
+      <a class="secondary-btn" href="/">Back to list</a>
+    </div>
+  </div>
+</section>
+
+<section class="seat-legend">
+  <h2>Seat availability</h2>
+  <div class="legend">
+    <span><span class="seat available"></span>Available</span>
+    <span><span class="seat booked"></span>Booked</span>
+  </div>
+  <div class="seat-grid">
+    <% seatRows.forEach((row) => { %>
+    <div class="seat-row">
+      <% row.forEach((seat) => { 
+        const isBooked = movie.reservedSeats.includes(seat);
+      %>
+      <div class="seat <%= isBooked ? 'booked' : 'available' %>"><%= seat %></div>
+      <% }) %>
+    </div>
+    <% }) %>
+  </div>
+</section>
+
+<%- include('../partials/footer') %>
+

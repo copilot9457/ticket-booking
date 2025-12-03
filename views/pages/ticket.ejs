@@ -1,0 +1,34 @@
+<%- include('../partials/header') %>
+<% const msg = flashMessages || {}; %>
+<%- include('../partials/flash', { error: msg.error, success: msg.success }) %>
+
+<section class="ticket-view">
+  <div class="ticket">
+    <header>
+      <h1><%= booking.movie ? booking.movie.title : 'Ticket' %></h1>
+      <span class="badge">Ticket code: <%= booking.ticketCode %></span>
+    </header>
+    <div class="ticket-body">
+      <div class="info">
+        <p><strong>Seats:</strong> <%= booking.seats.join(', ') %></p>
+        <p><strong>Booked on:</strong> <%= new Date(booking.bookedAt).toLocaleString() %></p>
+        <p><strong>Quantity:</strong> <%= booking.quantity %></p>
+        <p><strong>Total paid:</strong> ₹<%= booking.totalPrice %></p>
+      </div>
+      <div class="seat-mini-map">
+        <% seatRows.forEach((row) => { %>
+        <div class="seat-row">
+          <% row.forEach((seat) => { 
+            const isSelected = booking.seats.includes(seat);
+          %>
+          <div class="seat <%= isSelected ? 'selected' : 'available' %>"><%= seat %></div>
+          <% }) %>
+        </div>
+        <% }) %>
+      </div>
+    </div>
+  </div>
+</section>
+
+<%- include('../partials/footer') %>
+
