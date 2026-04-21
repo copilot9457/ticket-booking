@@ -16,6 +16,7 @@ const adminRoutes = require('./routes/admin');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+const DB_NAME = process.env.DB_NAME || 'movie_booking';
 
 async function startServer() {
   await connectDB();
@@ -37,6 +38,7 @@ async function startServer() {
       saveUninitialized: false,
       store: MongoStore.create({
         mongoUrl: process.env.MONGO_URI,
+        mongoOptions: { dbName: DB_NAME },
         collectionName: 'sessions',
       }),
       cookie: {

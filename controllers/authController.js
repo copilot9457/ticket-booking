@@ -40,7 +40,7 @@ exports.postSignup = async (req, res) => {
     });
 
     req.session.user = {
-      id: user._id,
+      id: String(user._id),
       name: user.name,
       email: user.email,
       isAdmin: user.isAdmin,
@@ -57,7 +57,8 @@ exports.postSignup = async (req, res) => {
 exports.postSignin = async (req, res) => {
   const { email, password } = req.body;
   try {
-    const user = await User.findOne({ email: email.toLowerCase() });
+    const normalizedEmail = email.toLowerCase();
+    const user = await User.findOne({ email: normalizedEmail });
     if (!user) {
       req.session.flash = { error: 'No account found with that email.' };
       return res.redirect('/signin');
@@ -69,11 +70,20 @@ exports.postSignin = async (req, res) => {
       return res.redirect('/signin');
     }
 
+    const adminEmails = parseAdminEmails();
+    const shouldBeAdmin = adminEmails.includes(normalizedEmail);
+
+    // Keep persisted admin flag in sync with ADMIN_EMAILS for old accounts too.
+    if (user.isAdmin !== shouldBeAdmin) {
+      user.isAdmin = shouldBeAdmin;
+      await user.save();
+    }
+
     req.session.user = {
-      id: user._id,
+      id: String(user._id),
       name: user.name,
       email: user.email,
-      isAdmin: user.isAdmin,
+      isAdmin: shouldBeAdmin,
     };
     req.session.flash = { success: 'Signed in successfully.' };
     return res.redirect('/');

@@ -1,11 +1,39 @@
 const Movie = require('../models/Movie');
+const Booking = require('../models/Booking');
+const User = require('../models/User');
 
 exports.getDashboard = async (req, res) => {
   try {
-    const movies = await Movie.find().sort({ createdAt: -1 }).lean();
+    const [movies, totalUsers, totalBookings, totalRevenue, recentBookings] = await Promise.all([
+      Movie.find().sort({ createdAt: -1 }).lean(),
+      User.countDocuments(),
+      Booking.countDocuments(),
+      Booking.aggregate([
+        {
+          $group: {
+            _id: null,
+            total: { $sum: '$totalPrice' },
+          },
+        },
+      ]),
+      Booking.find()
+        .sort({ createdAt: -1 })
+        .limit(8)
+        .populate('movie', 'title')
+        .populate('user', 'name email')
+        .lean(),
+    ]);
+
     res.render('pages/admin', {
       title: 'Admin Dashboard',
       movies,
+      metrics: {
+        totalUsers,
+        totalBookings,
+        totalMovies: movies.length,
+        totalRevenue: totalRevenue[0]?.total || 0,
+      },
+      recentBookings,
     });
   } catch (error) {
     console.error('Admin dashboard error', error);

@@ -6,8 +6,67 @@
   <div class="admin-header">
     <div>
       <h1>Admin dashboard</h1>
-      <p>Manage your movie catalog — add, edit, and delete movies.</p>
+      <p>Manage catalog and track live booking data from your database.</p>
     </div>
+  </div>
+
+  <% const dashboardMetrics = metrics || {}; %>
+  <div class="admin-metrics">
+    <article class="admin-metric-card">
+      <h3>Total Movies</h3>
+      <p><%= dashboardMetrics.totalMovies || 0 %></p>
+    </article>
+    <article class="admin-metric-card">
+      <h3>Total Users</h3>
+      <p><%= dashboardMetrics.totalUsers || 0 %></p>
+    </article>
+    <article class="admin-metric-card">
+      <h3>Total Bookings</h3>
+      <p><%= dashboardMetrics.totalBookings || 0 %></p>
+    </article>
+    <article class="admin-metric-card">
+      <h3>Total Revenue</h3>
+      <p>₹<%= dashboardMetrics.totalRevenue || 0 %></p>
+    </article>
+  </div>
+
+  <div class="admin-bookings-section">
+    <div class="admin-movies-header">
+      <h2>Recent Bookings</h2>
+    </div>
+    <% if (!recentBookings || recentBookings.length === 0) { %>
+    <div class="empty-state">
+      <p>No bookings yet.</p>
+      <p class="empty-state-sub">As users book tickets, they will appear here.</p>
+    </div>
+    <% } else { %>
+    <div class="table-wrap">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>Ticket</th>
+            <th>User</th>
+            <th>Movie</th>
+            <th>Seats</th>
+            <th>Amount</th>
+            <th>Booked At</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% recentBookings.forEach((booking) => { %>
+          <tr>
+            <td><a href="/tickets/<%= booking._id %>"><%= booking.ticketCode %></a></td>
+            <td><%= booking.user?.name || booking.user?.email || 'Unknown user' %></td>
+            <td><%= booking.movie?.title || 'Unknown movie' %></td>
+            <td><%= (booking.seats || []).join(', ') %></td>
+            <td>₹<%= booking.totalPrice %></td>
+            <td><%= new Date(booking.bookedAt || booking.createdAt).toLocaleString() %></td>
+          </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+    <% } %>
   </div>
 
   <div class="admin-content">

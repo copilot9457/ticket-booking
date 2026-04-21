@@ -72,6 +72,21 @@
   </aside>
 </section>
 
+<% if (currentUser && currentUser.isAdmin) { %>
+<section class="admin-entry">
+  <div class="admin-entry__content">
+    <span class="eyebrow">Admin section</span>
+    <h2>Manage movies and bookings from one place.</h2>
+    <p>
+      Open the admin dashboard to add new movies, edit listings, remove titles, and monitor bookings.
+    </p>
+  </div>
+  <div class="admin-entry__actions">
+    <a class="primary-btn" href="/admin">Open admin dashboard</a>
+  </div>
+</section>
+<% } %>
+
 <section id="movies-feed" class="movies-feed">
   <header class="section-heading">
     <div>

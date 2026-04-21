@@ -384,6 +384,36 @@ main {
   gap: 2.8rem;
 }
 
+.admin-entry {
+  margin-bottom: 2.6rem;
+  padding: 1.4rem 1.5rem;
+  border-radius: var(--radius-lg);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  background: linear-gradient(150deg, rgba(14, 26, 45, 0.78), rgba(10, 18, 31, 0.82));
+  box-shadow: var(--shadow-soft);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.admin-entry__content h2 {
+  margin: 0.35rem 0 0.45rem;
+  font-size: clamp(1.2rem, 2.1vw, 1.5rem);
+}
+
+.admin-entry__content p {
+  margin: 0;
+  color: var(--text-secondary);
+  max-width: 60ch;
+}
+
+.admin-entry__actions {
+  display: flex;
+  align-items: center;
+}
+
 .section-heading {
   display: flex;
   flex-wrap: wrap;
