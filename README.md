@@ -1,4 +1,4 @@
-# CineSeat – Movie Ticket Booking
+# TicketFlix – Movie Ticket Booking
 
 A clean and simple movie ticket booking experience inspired by BookMyShow. Built with Express, MongoDB, and EJS.
 
